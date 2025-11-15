@@ -1,0 +1,69 @@
+import speech_recognition as sr
+import pyttsx3
+import pywhatkit
+import random
+import time
+
+# Initialize text-to-speech engine
+engine = pyttsx3.init()
+
+def speak(text):
+    print(f"🗣 {text}")
+    engine.say(text)
+    engine.runAndWait()
+
+# Mood-based Tamil song options
+mood_to_songs = {
+    "happy": ["Vaathi Coming Tamil", "Jimikki Kammal song"],
+    "sad": ["Ennodu Nee Irundhaal", "Thensudare"],
+    "tired": ["Arz kiya hai", "Jo tum mere ho"],
+    "excited": ["Arabic Kuthu Tamil", "Mayya Mayya song"],
+    "stress": ["Dilshad song","Kun faya kun","Jhol acoustic song"],
+    "`motivated": ["The One song", "Vegamavan"],
+    "energy": ["Unga vijay song","TVK Flag Anthem"],
+    "lonely": ["Yean ennai pirindhal Tamil song songs", "Mr.lonely song"]
+}
+
+def ask_mood():
+    recognizer = sr.Recognizer()
+
+    while True:
+        speak("How are you feeling now? Say one mood like happy, sad, tired, excited, stress, motivated, energy or lonely . Say exit to stop.")
+        
+        with sr.Microphone() as source:
+            print("🎙 Listening...")
+            recognizer.adjust_for_ambient_noise(source, duration=1)
+            audio = recognizer.listen(source)
+
+        try:
+            mood = recognizer.recognize_google(audio)
+            print(f"🧠 You said: {mood}")
+            return mood.lower()
+        except sr.UnknownValueError:
+            speak("Sorry, I didn't catch that. Let's try again.")
+        except sr.RequestError:
+            speak("Internet speech service error. Please check your connection.")
+            return None
+
+def play_tamil_song(mood):
+    if mood in mood_to_songs:
+        song = random.choice(mood_to_songs[mood])
+    else:
+        song = "Popular Tamil songs"
+    
+    speak(f"Playing {song} on YouTube.")
+    pywhatkit.playonyt(song)
+    time.sleep(5)
+
+if __name__ == "__main__":
+    while True:
+        mood = ask_mood()
+
+        if not mood:
+            continue
+        
+        if mood in ["exit", "stop"]:
+            speak("Okay, stopping the music assistant. Bye!")
+            break
+
+        play_tamil_song(mood)
